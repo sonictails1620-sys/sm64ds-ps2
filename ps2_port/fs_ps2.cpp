@@ -4,17 +4,18 @@
 #include "file_table.h"
 
 static const char* BASE_PATHS[] = {
+    "cdfs:/sm64ds/",
+    "cdfs:/SM64DS/",
     "mass0:/sm64ds/",
     "mass1:/sm64ds/",
-    "mc0:/sm64ds/",
-    "host:romfs/"
+    "host:sm64ds/"
 };
 
 static char resolved_base[64] = "";
 
 extern "C" bool PS2_FS_Init(void) {
     char test_path[256];
-    for (int i = 0; i < 4; i++) {
+    for (int i = 0; i < 5; i++) {
         snprintf(test_path, sizeof(test_path), "%sBUILDTIME", BASE_PATHS[i]);
         FILE* f = fopen(test_path, "rb");
         if (f) {

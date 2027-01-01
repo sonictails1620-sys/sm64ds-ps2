@@ -7,7 +7,6 @@
 #include <libpad.h>
 #include <math.h>
 #include <stdio.h>
-#include <unistd.h>
 
 extern "C" {
     bool PS2_FS_Init(void);
@@ -31,11 +30,8 @@ void init_ps2_iop(void) {
 
     SifLoadModule("rom0:SIO2MAN", 0, NULL);
     SifLoadModule("rom0:PADMAN", 0, NULL);
-    SifLoadModule("rom0:MCMAN", 0, NULL);
-    SifLoadModule("rom0:MCSERV", 0, NULL);
-    SifLoadModule("rom0:USBD", 0, NULL);
-    SifLoadModule("rom0:USBHDFSD", 0, NULL);
-    sleep(2);
+    SifLoadModule("rom0:CDVDMAN", 0, NULL);
+    SifLoadModule("rom0:CDVDFSV", 0, NULL);
 }
 
 int main(int argc, char *argv[]) {
@@ -68,12 +64,12 @@ int main(int argc, char *argv[]) {
         if (camZ > 15.0f) camZ = 15.0f;
 
         if (loadedTris > 0) {
-            PS2_GFX_BeginFrame(0x38, 0x98, 0xFF); // Cielo azul: modelo BMD real cargado
+            PS2_GFX_BeginFrame(0x38, 0x98, 0xFF);
             PS2_BMD_Render(angleY, camY, camZ);
         } else if (romfsReady) {
-            PS2_GFX_BeginFrame(0x20, 0xA0, 0x50); // Verde: carpeta sm64ds detectada
+            PS2_GFX_BeginFrame(0x20, 0xA0, 0x50);
         } else {
-            PS2_GFX_BeginFrame(0xB0, 0x30, 0x20); // Rojo: falta carpeta sm64ds/ en USB/MX4SIO
+            PS2_GFX_BeginFrame(0xB0, 0x30, 0x20);
         }
 
         PS2_GFX_EndFrame();
