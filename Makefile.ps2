@@ -1,9 +1,9 @@
 EE_BIN = SM64DS_PS2.ELF
-EE_OBJS = ps2_port/main_ps2.o ps2_port/fs_ps2.o
+EE_OBJS = ps2_port/main_ps2.o ps2_port/fs_ps2.o ps2_port/gfx_pad_ps2.o
 
-EE_INCS = -Iinclude -Ips2_port -I$(PS2SDK)/ports/include
-EE_LDFLAGS = -L$(PS2SDK)/ports/lib
-EE_LIBS = -ldebug -lpatches -lc -lstdc++
+EE_INCS = -Iinclude -Ips2_port -I$(PS2SDK)/ports/include -I$(GSKIT)/include
+EE_LDFLAGS = -L$(PS2SDK)/ports/lib -L$(GSKIT)/lib
+EE_LIBS = -lgskit -ldmakit -lpad -lpatches -lm -lc -lstdc++
 
 all: $(EE_BIN)
 
