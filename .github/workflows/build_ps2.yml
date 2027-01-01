@@ -1,0 +1,22 @@
+name: Build SM64DS PS2
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  inspect-and-prepare:
+    runs-on: ubuntu-latest
+    container:
+      image: ps2dev/ps2dev:latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check PS2DEV Toolchain & Decomp Structure
+        run: |
+          echo "PS2DEV=$PS2DEV"
+          ee-gcc --version
+          ls -la

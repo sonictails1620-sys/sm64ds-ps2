@@ -1,0 +1,117 @@
+//cpp
+/* unit020c3ce4 -- ov007 unit 0x020c3ce4..0x020c3e7c: 9 functions, .text only.
+ *
+ * The title menu's memory hooks. ov007 is the title and file-select menu
+ * program that dScDSMT_c hosts; outside dScDSMT_c it has no ROM RTTI or
+ * vtable, so no class name is claimed and the file keeps the unit<addr>
+ * name.
+ *
+ * What the code does. The menu does not call a heap directly: the init
+ * dispatcher, Ov007MenuHooks::CreateMenu, installs three hooks through
+ * MenuMem_SetMaxAllocSizeHook, MenuMem_SetFreeHook and
+ * MenuMem_SetAllocHook, and every module allocates through
+ * MenuMem_Alloc (the alloc hook, sAllocHook), frees through
+ * MenuMem_Free (the free hook, sFreeHook) and asks
+ * MenuMem_GetMaxAllocSize for the largest block the caller's heap can give
+ * (the third hook, sMaxAllocSizeHook; 0 while it is unset).
+ * MenuMem_AllocClear allocates and zero-fills, picking the store routine by
+ * the size's low bits. MenuMem_Alloc's first argument (the callers pass a
+ * heap-name string) is not forwarded.
+ * The two .data hook words start out pointing at this unit's own defaults,
+ * MenuMem_DefaultFree and MenuMem_DefaultAlloc, which go to the OS heap:
+ * arena 0, the current heap.
+ *
+ * Edges: the two .data hook words 0x02103254 / 0x02103258 and the bss word
+ * 0x02104c14 are referenced only by these functions, and the two defaults
+ * are referenced only by those .data words (no code calls or loads them).
+ * The next function, SpriteGroup_Destroy, frees a sprite group and only
+ * calls in through MenuMem_Free. The left edge is medium:
+ * func_ov007_020c3bc8 stores a magic word into the neighbouring .data word
+ * 0x02103250 and may belong here, but the colour blend BlendColor
+ * between them references no data at all.
+ *
+ * Emission order: mwccarm 2004/b56 emits one .text section per function in
+ * the reverse of source order, so the highest-address function is written
+ * first here and the functions come out in ROM order.
+ *
+ * The MenuMem_* names are coined from the bodies and their callers; ov007
+ * records no names. The third hook is word 2 of dScDSMT_c's hook
+ * table data_ov007_02103290 (0x020cca80 in the ROM image), whose body is
+ * Heap::MaxAllocationUnitSize on the game heap; that names
+ * MenuMem_SetMaxAllocSizeHook and MenuMem_GetMaxAllocSize.
+ */
+#include "nitro/mi/memory.h"
+#include "nitro/os/alloc.h"
+
+typedef int (*Ov007QueryHook)(void);
+typedef void (*Ov007FreeHook)(void *);
+typedef void *(*Ov007AllocHook)(unsigned int size);
+
+Ov007QueryHook sMaxAllocSizeHook;
+extern Ov007FreeHook sFreeHook;
+extern Ov007AllocHook sAllocHook;
+
+/* The alloc hook's default (sAllocHook's initial value). */
+void *MenuMem_DefaultAlloc(unsigned int size) {
+    return OS_AllocFromHeap(0, -1, size);
+}
+
+/* The free hook's default (sFreeHook's initial value). */
+void MenuMem_DefaultFree(void *ptr) {
+    OS_FreeToHeap(0, -1, ptr);
+}
+
+void MenuMem_SetAllocHook(int v) {
+    sAllocHook = reinterpret_cast<Ov007AllocHook>(v);
+}
+
+void MenuMem_SetFreeHook(int v) {
+    sFreeHook = reinterpret_cast<Ov007FreeHook>(v);
+}
+
+void MenuMem_SetMaxAllocSizeHook(int v) {
+    sMaxAllocSizeHook = reinterpret_cast<Ov007QueryHook>(v);
+}
+
+/* The menu's allocator: forwards the size to the alloc hook and returns
+ * the block. name tags the allocation ("global data", "pad",
+ * "touch_panel", ...; most callers pass 0) and is dropped. */
+/* Callers, including the .c files, declare this with C linkage. */
+extern "C" void *MenuMem_Alloc(const char *name, int size) {
+    return sAllocHook(size);
+}
+
+extern "C" void *MenuMem_AllocClear(const char *name, int n) {
+    int *r = (int *)MenuMem_Alloc(name, n);
+    switch (n - (n & ~3)) {
+    case 0:
+        if (n - (n & ~0x1f) != 0) {
+            MI_CpuClearFast(r, n);
+        } else {
+            MI_CpuClear32(r, n);
+        }
+        break;
+    case 2:
+        MI_CpuClear16(r, n);
+        break;
+    case 1:
+    case 3:
+        MI_CpuClear8(r, n);
+        break;
+    }
+    return r;
+}
+
+/* NOT a daPly_c method: it reads no fields, it only calls the free hook. */
+extern "C" void MenuMem_Free(void *self) {
+    sFreeHook(self);
+}
+
+extern "C" int MenuMem_GetMaxAllocSize(void) {
+    if (sMaxAllocSizeHook == 0)
+        return 0;
+    return sMaxAllocSizeHook();
+}
+
+Ov007FreeHook sFreeHook = MenuMem_DefaultFree;
+Ov007AllocHook sAllocHook = MenuMem_DefaultAlloc;
