@@ -31,7 +31,7 @@ int main(int argc, char *argv[]) {
     PS2_GFX_EndFrame();
 
     sceCdInit(SCECdINIT);
-    sceCdMmode(SCECdDVDVV);
+    sceCdMmode(SCECdDVDV);
 
     bool romfsReady = PS2_FS_Init();
     int loadedTris = 0;
