@@ -2,8 +2,7 @@
 #include <kernel.h>
 #include <sifrpc.h>
 #include <loadfile.h>
-#include <iopcontrol.h>
-#include <sbv_patches.h>
+#include <libcdvd.h>
 #include <libpad.h>
 #include <math.h>
 #include <stdio.h>
@@ -19,25 +18,20 @@ extern "C" {
     void PS2_BMD_Render(float angleY, float camY, float camZ);
 }
 
-void init_ps2_iop(void) {
+int main(int argc, char *argv[]) {
     SifInitRpc(0);
-    while (!SifIopReset("", 0)) {};
-    while (!SifIopSync()) {};
-    SifInitRpc(0);
-
-    sbv_patch_enable_lmb();
-    sbv_patch_disable_prefix_check();
-
     SifLoadModule("rom0:SIO2MAN", 0, NULL);
     SifLoadModule("rom0:PADMAN", 0, NULL);
-    SifLoadModule("rom0:CDVDMAN", 0, NULL);
-    SifLoadModule("rom0:CDVDFSV", 0, NULL);
-}
 
-int main(int argc, char *argv[]) {
-    init_ps2_iop();
     PS2_PAD_Init();
     PS2_GFX_Init();
+
+    // Pantalla azul oscuro inicial para confirmar que video arranco al instante
+    PS2_GFX_BeginFrame(0x10, 0x20, 0x50);
+    PS2_GFX_EndFrame();
+
+    sceCdInit(SCECdINIT);
+    sceCdMmode(SCECdDVD);
 
     bool romfsReady = PS2_FS_Init();
     int loadedTris = 0;

@@ -3,7 +3,7 @@ EE_OBJS = ps2_port/main_ps2.o ps2_port/fs_ps2.o ps2_port/gfx_pad_ps2.o ps2_port/
 
 EE_INCS = -Iinclude -Ips2_port -I$(PS2SDK)/ports/include -I$(GSKIT)/include
 EE_LDFLAGS = -L$(PS2SDK)/ports/lib -L$(GSKIT)/lib
-EE_LIBS = -lgskit -ldmakit -lpad -lpatches -lm -lc -lstdc++
+EE_LIBS = -lgskit -ldmakit -lpad -lcdvd -lm -lc -lstdc++
 
 all: $(EE_BIN)
 
