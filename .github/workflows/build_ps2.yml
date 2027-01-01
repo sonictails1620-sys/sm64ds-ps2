@@ -1,12 +1,12 @@
-name: Build SM64DS PS2
+name: Build SM64DS PS2 ELF
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [ main ]
   workflow_dispatch:
 
 jobs:
-  inspect-and-prepare:
+  build-elf:
     runs-on: ubuntu-latest
     container:
       image: ps2dev/ps2dev:latest
@@ -15,8 +15,13 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Check PS2DEV Toolchain & Decomp Structure
+      - name: Compile SM64DS_PS2.ELF
         run: |
-          echo "PS2DEV=$PS2DEV"
-          ee-gcc --version
-          ls -la
+          make -f Makefile.ps2 clean
+          make -f Makefile.ps2
+
+      - name: Upload SM64DS_PS2.ELF Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SM64DS_PS2_ELF
+          path: SM64DS_PS2.ELF

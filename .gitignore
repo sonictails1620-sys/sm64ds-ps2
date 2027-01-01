@@ -1,3 +1,5 @@
 baserom.nds
 *.nds
 *.ELF
+extracted/
+romfs/
